@@ -11,6 +11,7 @@ const iphone=/iPhone|iPod|iPad/.test(navigator.userAgent);
 /* ---------- estado ---------- */
 const VACIO={fase:0,n:0,cap:0,lis:0,ab:{},leido:{},viva:[],vist:0,ext:[],pend:{},swap:0,reloj:0,fin:{},tema:'osc',pista:{},toque:null,fam:0,antes:0,todos:0,gol:0,borr:0};
 let E;try{E=Object.assign({},JSON.parse(JSON.stringify(VACIO)),JSON.parse(localStorage.sexto||'{}'))}catch(e){E=JSON.parse(JSON.stringify(VACIO))}
+E.viva.forEach(x=>{if(ACLARA.has(x.t))x.t=ACLARA.get(x.t)});
 const guarda=()=>{try{localStorage.sexto=JSON.stringify(E)}catch(e){}};
 const FO=Object.fromEntries([...FOTOS,...OCULTAS,...FAMILIA].map(f=>[f[0],f]));
 const chat=id=>CHATS.find(c=>c.id===id);
@@ -165,8 +166,8 @@ function responde(s){
     if(E.todos)return dice(['Ya estoy en mi casa. Gracias por contarme.']);
     if(/^(ayuda|pista|no s[eé]|help)/i.test(t))return dice(['No te preocupes. Toca el botón flotante y pide una pista.']);
     if(E.lis){ // ya sólo falta la llamada
-      if(E.reloj)return dice([minuto()===43?'¡Es ahora! Márcale.':'Espera a que den la 1:43 y márcale desde Teléfono.']);
-      if(/^ya\b|empe|list|^s[ií]\b|vamos/i.test(t)){E.reloj=Date.now();guarda();late();carga(['aire','final','f42','f41','abre','marcando','vamonos','mama','falto']);return dice(['Va. Es la 1:39. El reloj corre más rápido aquí.','Márcale en cuanto den la 1:43.'])}
+      if(E.reloj)return dice([minuto()===43?'¡Ya es la 1:43! Marca ahora al 555 0307.':'Espera a que den la 1:43 y marca al 555 0307 desde la app Teléfono.']);
+      if(/^ya\b|empe|list|^s[ií]\b|vamos/i.test(t)){E.reloj=Date.now();guarda();late();carga(['aire','final','f42','f41','abre','marcando','vamonos','mama','falto']);return dice(['Va. Es la 1:39. El reloj corre más rápido aquí.','En cuanto den la 1:43, marca al 555 0307 desde la app Teléfono.'])}
       return dice(['Cuando quieras empezar, escribe: ya'])}
     if(c.ok.test(t)&&!(E.cap===1&&/\d\d|:/.test(t)))return logra();
     const m=c.mal.find(m=>m[0].test(t));dice([m?m[1]:c.otra]);
@@ -300,21 +301,21 @@ function pregunta(d,t,fn){ // teclado dentro de la llamada
 }
 async function llamadaFinal(d,viva){
   LL.cuelga=()=>alerta('No cuelgues','Abril sigue adentro.',[['Seguir en la llamada']]);corre(d);pon(AIR,'aire',1);await habla(d,'final',HAB.final);$('h2',d).textContent='Cuarto 307';
-  pregunta(d,'¿Cuántos eran aquella noche de 1962?',async a=>{
+  pregunta(d,'¿Cuántos pacientes había aquella noche de 1962?',async a=>{
     const bien=a===42;d.insertAdjacentHTML('beforeend',botones());await habla(d,bien?'f42':'f41',HAB[bien?'f42':'f41']);
     suelta('golpes');await espera(rapido?5:2600);EFE.pause();$('h2',d).textContent='Abril';await habla(d,'abre',HAB.abre);
-    pregunta(d,'¿Cuántas personas salen esta noche?',b=>{E.reloj=0;E.cuentas=[a,b];guarda();calla();d.remove();late();final(b<=E.n?'cuadra':b>E.n+1?'mas':bien?'todos':'tocaba')})})
+    pregunta(d,'¿Cuántas personas salen hoy del sanatorio?',b=>{E.reloj=0;E.cuentas=[a,b];guarda();calla();d.remove();late();final(b<=E.n?'cuadra':b>E.n+1?'mas':bien?'todos':'tocaba')})})
 }
 
 /* ---------- finales ---------- */
 const TXF={
  todos:n=>['«Cuarenta y dos», repites en voz alta. Del otro lado del teléfono alguien llora de alivio.',`Una mano fría toma la tuya en la escalera. En la puerta se cuentan otra vez: ${n+1}. Están completos.`,'Mientras bajan al camino, el teléfono empieza a sonar y no para. Todos se acaban de acordar de Abril al mismo tiempo.','Arriba, en la séptima ventana, la luz se apaga.','Mateo Ledesma por fin salió en la cuenta.'],
- tocaba:n=>[`Abril salió. En la puerta fueron ${n+1} y nadie faltó.`,'Pero no dijiste cuántos eran en 1962, y él lo notó. La luz de la séptima ventana sigue prendida.','El próximo 18 de enero, cuando alguien suba a contarse en voz alta, va a volver a hacer falta un número.'],
+ tocaba:n=>[`Abril salió. En la puerta fueron ${n+1} y nadie faltó.`,'Pero no dijiste cuántos pacientes había en 1962, y Teo lo notó. La luz de la séptima ventana sigue prendida.','El próximo 18 de enero, cuando alguien suba a contarse en voz alta, va a volver a hacer falta un número.'],
  cuadra:n=>['Se cuentan en la puerta. El número está completo y se van.','A medio camino suena el teléfono.','En tu grupo nadie recuerda ya de quién era ese teléfono, ni a quién fueron a buscar.'],
  mas:(n,b)=>[`Dijiste ${b}. En la puerta se cuentan en voz alta y sí, hay ${b} voces.`,`Pero entraron ${n} y sólo iban a sacar a una persona.`,'En el camino de regreso, en el asiento de atrás, alguien hace un comentario sobre el frío. Todos se ríen. Es el de siempre.'],
  nico:n=>['Marcaste el número que decía «Teo». Contestó Nico, el de verdad, medio dormido en su casa.','«¿Bueno? ¿Abril?», alcanzó a decir. Era la 1:43.','La llamada se cortó y en Monte Claro se prendió otra ventana. Los nombres se mueven. Los números no.'],
- amigo:n=>['Borras la nota. La pantalla se apaga y se vuelve a prender sola.','Ahora dice «iPhone de Mateo». En las fotos, el casco 1 mide un metro ochenta y dos.','Dejas el teléfono en el piso, como te pidió. Es muy amable. Cuando bajan, él les va alumbrando la escalera.'],
- hora:n=>['El teléfono del cuarto 307 suena y suena, pero todavía no hay quien conteste.','Él llegó a una hora exacta. Antes no estaba. Después ya se había ido con los demás.']};
+ amigo:n=>['Borras la nota. La pantalla se apaga y se vuelve a prender sola.','Ahora dice «iPhone de Mateo». En las fotos, el casco 1 mide un metro ochenta y dos.','Dejas el teléfono en el piso, como te pidió Teo. Es muy amable. Cuando bajan, él les va alumbrando la escalera.'],
+ hora:n=>['El teléfono del cuarto 307 suena y suena, pero todavía no hay quien conteste.','Teo apareció a una hora exacta. Antes no estaba. Después ya se había ido con los demás.']};
 const AUF={cuadra:'falto',mas:'vamonos',tocaba:'golpes'};
 function negro(h){$('#negro')?.remove();$('#banner').classList.remove('si');const d=document.createElement('div');d.id='negro';d.className='capa';d.innerHTML=`<div class="in">${h}</div>`;$('#tel').append(d);late();return d}
 async function final(k){
@@ -444,11 +445,11 @@ const sinNota=()=>alerta('Nota nueva','No hay espacio disponible en el iPhone pa
 /* ---------- ayuda ---------- */
 const pistaAct=()=>{const P=PISTAS.filter(p=>p[1](E));return P};
 function mision(){
-  const c=CAP[E.cap],L=[];if(E.cap>1)L.push(['Entraron','5 personas']);if(E.cap>2)L.push(['Dejaron de ser cinco','a la 1:43']);if(E.cap>3)L.push(['No iba con ellos','Teo']);if(E.cap>4)L.push(['Abril está en el cuarto','307']);if(E.lis)L.push(['El número es','555 0307']);
-  hoja(E.todos?`<h3>Ya terminaste</h3><p>Puedes seguir viendo el teléfono.</p><button class="bl cer">Listo</button>`:`<h3>Tu misión</h3><p>Abril desapareció en este sanatorio hace un año y nadie la recuerda. Para ella no ha pasado ni una noche. Ayúdala a salir.</p><small>${E.lis?'Lo que falta':'Lo que Abril necesita saber ahora'}</small><div class="ob">${E.lis?'Marca el número a la hora en que llegó Teo.':c.q}</div><p style="margin:0;color:var(--t2);font-size:15.5px">${E.lis?'Escribe «ya» en la nota de Abril para que el reloj empiece a correr.':'Busca en el teléfono y contéstale en la nota compartida, dentro de Notas.'}</p>${L.length?`<ul>${L.map(l=>`<li>${l[0]}<b>${l[1]}</b></li>`).join('')}</ul>`:''}<button class="bl cer" data-ir="1">${E.vist?'Listo':'Abrir la nota'}</button>`).addEventListener('click',e=>{if(e.target.closest('[data-ir]')&&!E.vist&&!E.todos)irNota('viva')},true)}
+  const c=CAP[E.cap],L=[];if(E.cap>1)L.push(['Entraron','5 personas']);if(E.cap>2)L.push(['La sexta persona apareció','a la 1:43']);if(E.cap>3)L.push(['La sexta persona es','Teo']);if(E.cap>4)L.push(['Abril está en el cuarto','307']);if(E.lis)L.push(['Teléfono del cuarto','555 0307']);
+  hoja(E.todos?`<h3>Ya terminaste</h3><p>Puedes seguir viendo el teléfono.</p><button class="bl cer">Listo</button>`:`<h3>Tu misión</h3><p>Abril desapareció en este sanatorio hace un año y nadie la recuerda. Para ella no ha pasado ni una noche. Ayúdala a salir.</p><small>${E.lis?'Lo que falta':'Lo que Abril necesita saber ahora'}</small><div class="ob">${E.lis?'Marca al cuarto 307 a la hora en que apareció Teo.':c.q}</div><p style="margin:0;color:var(--t2);font-size:15.5px">${E.lis?'Escribe «ya» en la nota de Abril para que el reloj empiece a correr.':'Busca en el teléfono y contéstale en la nota compartida, dentro de Notas.'}</p>${L.length?`<ul>${L.map(l=>`<li>${l[0]}<b>${l[1]}</b></li>`).join('')}</ul>`:''}<button class="bl cer" data-ir="1">${E.vist?'Listo':'Abrir la nota'}</button>`).addEventListener('click',e=>{if(e.target.closest('[data-ir]')&&!E.vist&&!E.todos)irNota('viva')},true)}
 function pista(){
   if(E.todos)return alerta('Ya terminaste','Puedes volver a la 1:39 desde Configuración o empezar de nuevo.');const P=pistaAct();
-  const T={c1:'Cuántas personas entraron',c2:'A qué hora dejaron de ser cinco',c3:'Quién no iba con ellos',c4:'En qué cuarto está Abril',c5:'A qué número marcar',fin:'La llamada',k1:'Abrir el álbum oculto',k2:'Abrir los conteos',k3:'Abrir la nota bloqueada',k4:'Abrir los papeles de Amalia',k5:'Abrir el expediente 42',k6:'Abrir el directorio'};
+  const T={c1:'Cuántas personas entraron',c2:'A qué hora apareció la sexta persona',c3:'Quién es la sexta persona',c4:'En qué cuarto está Abril',c5:'El teléfono del cuarto 307',fin:'La llamada',k1:'Abrir el álbum oculto',k2:'Abrir los conteos',k3:'Abrir la nota bloqueada',k4:'Abrir los papeles de Amalia',k5:'Abrir el expediente 42',k6:'Abrir el directorio'};
   const v=hoja(`<h3>¿Con qué te ayudo?</h3>${P.filter(p=>p[0]!=='fin'||E.lis).map(p=>`<button class="fila" data-pi="${p[0]}" style="padding:12px 2px">${ic(p[0][0]==='k'?'lock_fill':'lightbulb_fill','color:var(--am)')}<div class="x">${T[p[0]]}</div>${che()}</button>`).join('')}`);
   v.addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(!b)return;e.stopPropagation();v.remove();const p=PISTAS.find(x=>x[0]===b.dataset.pi),ver=n=>{E.pista[p[0]]=Math.max(E.pista[p[0]]||0,n);guarda();alerta(`Pista ${n} de 3`,p[2][n-1],n<3?[['Otra pista',()=>ver(n+1)],['Listo']]:[['Listo']])};ver(1)},true)}
 function menuToque(){const v=document.createElement('div');v.className='vel';v.innerHTML=`<div class="mt vi">${[['mision','flag','Misión'],['pista','lightbulb','Pista'],['inicio','house_fill','Inicio'],['bloquea','lock_fill','Bloquear']].map(b=>`<button data-m="${b[0]}">${ic(b[1])}${b[2]}</button>`).join('')}</div>`;v.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-m]');v.remove();if(b)({mision,inicio,pista,bloquea})[b.dataset.m]()};$('#tel').append(v)}
