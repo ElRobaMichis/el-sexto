@@ -4,6 +4,9 @@ const ic=(n,e='')=>`<i class="ic" aria-hidden="true"${e?` style="${e}"`:''}>${St
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const instalada=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+// iOS le da a la app instalada una altura más corta que la pantalla: se usa la real para que no quede una franja negra abajo
+const llena=()=>{if(navigator.standalone!==true)return;const r=document.documentElement,h=innerHeight,p=Math.max(screen.height,screen.width);r.classList.add('inst');r.style.setProperty('--alto',innerWidth<h&&p>h&&p-h<=120?p+'px':h+'px')};
+llena();addEventListener('resize',llena);addEventListener('pageshow',llena);addEventListener('orientationchange',()=>setTimeout(llena,350));document.addEventListener('visibilitychange',llena);
 const iphone=/iPhone|iPod|iPad/.test(navigator.userAgent);
 /* ---------- estado ---------- */
 const VACIO={fase:0,n:0,cap:0,lis:0,ab:{},leido:{},viva:[],vist:0,ext:[],pend:{},swap:0,reloj:0,fin:{},tema:'osc',pista:{},toque:null,fam:0,antes:0,todos:0,gol:0,borr:0};
